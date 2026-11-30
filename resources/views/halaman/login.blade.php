@@ -6,6 +6,9 @@
     <title>Login - SIPLUS Vokasi</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
 </head>
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
     <div
@@ -15,7 +18,43 @@
             modalLupaSandi: false,
             modalBantuan: false,
             resetTerkirim: false,
-            emailReset: ''
+            emailReset: '',
+            hdNama: '',
+            hdIdentitas: '',
+            hdEmail: '',
+            hdKategori: 'Akun belum terdaftar / tidak ditemukan',
+            hdPesan: '',
+            hdTersalin: false,
+            bukaHelpdesk() {
+                const loginEmail = this.$el.querySelector('input[name=\'email\']')?.value?.trim();
+                if (loginEmail && !this.hdEmail) {
+                    this.hdEmail = loginEmail;
+                }
+                this.hdTersalin = false;
+                this.modalBantuan = true;
+            },
+            susunPesanHelpdesk() {
+                return [
+                    'Halo Helpdesk Vokasi (SIPLUS), saya ingin konsultasi kendala akun:',
+                    '• Nama: ' + (this.hdNama.trim() || '-'),
+                    '• NIM/NIP: ' + (this.hdIdentitas.trim() || '-'),
+                    '• Email: ' + (this.hdEmail.trim() || '-'),
+                    '• Kategori: ' + this.hdKategori,
+                    '• Detail: ' + (this.hdPesan.trim() || '-')
+                ].join('\n');
+            },
+            kirimWAHelpdesk() {
+                // Ganti nomor WA Helpdesk di bawah ini (format internasional 628xxx tanpa '+')
+                const nomorWA = '6281234567890';
+                const url = 'https://wa.me/' + nomorWA + '?text=' + encodeURIComponent(this.susunPesanHelpdesk());
+                window.open(url, '_blank', 'noopener,noreferrer');
+            },
+            salinPesanHelpdesk() {
+                navigator.clipboard?.writeText(this.susunPesanHelpdesk()).then(() => {
+                    this.hdTersalin = true;
+                    setTimeout(() => this.hdTersalin = false, 3000);
+                });
+            }
         }"
         @keydown.escape.window="modalLupaSandi = false; modalBantuan = false"
     >
@@ -100,11 +139,36 @@
                 </div>
             @endif
 
-            @if ($errors->any())
-                <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-4 py-3 text-xs space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <p>{{ $error }}</p>
-                    @endforeach
+        @if ($errors->any())
+                <div
+                    x-data="{ tampilError: true }"
+                    x-show="tampilError"
+                    x-transition.opacity
+                    class="mb-4 rounded-xl border border-rose-200/90 bg-rose-50/90 px-4 py-3 text-rose-800 shadow-xs"
+                >
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5">
+                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600 text-xs font-bold">
+                                !
+                            </span>
+                            <div class="space-y-0.5 text-xs leading-relaxed">
+                                <p class="font-semibold text-rose-900">
+                                    Periksa kembali data login kamu
+                                </p>
+                                @foreach ($errors->all() as $error)
+                                    <p class="text-rose-700">{{ $error }}</p>
+                                @endforeach
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            @click="tampilError = false"
+                            class="text-rose-400 hover:text-rose-700 text-sm leading-none px-1 cursor-pointer"
+                            aria-label="Tutup pesan"
+                        >
+                            ×
+                        </button>
+                    </div>
                 </div>
             @endif
 
@@ -164,12 +228,12 @@
             </form>
 
             <div class="text-center mt-6">
-                <p class="text-xs text-gray-500">
+                <p class="text-sm text-slate-600">
                     Mengalami kendala akun?
                     <button
                         type="button"
-                        @click="modalBantuan = true"
-                        class="text-blue-700 font-semibold hover:underline cursor-pointer"
+                        @click="bukaHelpdesk()"
+                        class="font-semibold text-blue-700 hover:text-blue-900 no-underline cursor-pointer"
                     >
                         Hubungi Helpdesk Vokasi
                     </button>
@@ -179,9 +243,9 @@
 
         <!-- MODAL 1: LUPA SANDI -->
         <div
+            x-cloak
             x-show="modalLupaSandi"
             x-transition.opacity
-            style="display: none;"
             class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
             <div
@@ -259,21 +323,21 @@
 
         <!-- MODAL 2: BANTUAN / HELPDESK VOKASI -->
         <div
+            x-cloak
             x-show="modalBantuan"
             x-transition.opacity
-            style="display: none;"
             class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
             <div
                 @click.outside="modalBantuan = false"
-                class="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-md p-6 space-y-4"
+                class="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto"
             >
                 <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
                     <div>
                         <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-1">
                             Pusat Bantuan SIPLUS
                         </span>
-                        <h3 class="text-base font-bold text-gray-900">Helpdesk Vokasi UNAIR</h3>
+                        <h3 class="text-base font-bold text-gray-900">Konsultasi Helpdesk Vokasi</h3>
                     </div>
                     <button
                         type="button"
@@ -284,35 +348,105 @@
                     </button>
                 </div>
 
-                <div class="space-y-3 text-xs text-gray-600 leading-relaxed">
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-1">
-                        <p class="font-bold text-gray-900">Lokasi & Jam Layanan</p>
-                        <p>Kampus B Dharmawangsa, Surabaya (Gedung A, B & C)</p>
-                        <p class="text-gray-500">Senin–Jumat: 07.00–20.30 WIB | Sabtu: 08.00–15.00 WIB</p>
-                    </div>
-
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-1">
-                        <p class="font-bold text-gray-900">Tips Cepat Sebelum Menghubungi Admin</p>
-                        <ul class="list-disc pl-4 space-y-1 text-gray-600">
-                            <li>Pastikan kategori <span class="font-semibold">Mahasiswa</span> atau <span class="font-semibold">Pengelola</span> sesuai akun.</li>
-                            <li>Periksa kesesuaian NIM/NIP dan email yang didaftarkan saat registrasi.</li>
-                            <li>Jika belum punya akun, gunakan menu <span class="font-semibold">Registrasi</span> di pojok kanan atas.</li>
-                        </ul>
-                    </div>
+                <!-- Info Singkat Layanan -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-gray-600 space-y-0.5">
+                    <p class="font-bold text-gray-900">Kampus B Dharmawangsa (Gedung A, B & C)</p>
+                    <p class="text-[11px] text-gray-500">Senin–Jumat: 07.00–20.30 WIB | Sabtu: 08.00–15.00 WIB</p>
                 </div>
 
-                <div class="flex justify-end pt-1">
-                    <button
-                        type="button"
-                        @click="modalBantuan = false"
-                        class="px-5 py-2 text-xs font-semibold text-white bg-[#0B2E59] hover:bg-blue-900 rounded-xl transition cursor-pointer"
+                <!-- Form Konsultasi -->
+                <form @submit.prevent="kirimWAHelpdesk()" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Lengkap</label>
+                        <input
+                            type="text"
+                            x-model="hdNama"
+                            required
+                            placeholder="Contoh: Setiyana"
+                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">NIM / NIP</label>
+                            <input
+                                type="text"
+                                x-model="hdIdentitas"
+                                placeholder="152111513000"
+                                class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Email</label>
+                            <input
+                                type="email"
+                                x-model="hdEmail"
+                                required
+                                placeholder="nama@vokasi.unair.ac.id"
+                                class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Jenis Kendala</label>
+                        <select
+                            x-model="hdKategori"
+                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                        >
+                            <option value="Akun belum terdaftar / tidak ditemukan">Akun belum terdaftar / tidak ditemukan</option>
+                            <option value="Role / hak akses tidak sesuai">Role / hak akses tidak sesuai</option>
+                            <option value="NIM / NIP atau kata sandi bermasalah">NIM / NIP atau kata sandi bermasalah</option>
+                            <option value="Kendala teknis lainnya pada SIPLUS">Kendala teknis lainnya pada SIPLUS</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Detail Kendala</label>
+                        <textarea
+                            x-model="hdPesan"
+                            rows="3"
+                            required
+                            placeholder="Ceritakan kendala yang dialami saat login..."
+                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
+                        ></textarea>
+                    </div>
+
+                    <div
+                        x-cloak
+                        x-show="hdTersalin"
+                        x-transition
+                        class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-[11px]"
                     >
-                        Mengerti
-                    </button>
-                </div>
+                        Ringkasan konsultasi berhasil disalin ke clipboard!
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                        <button
+                            type="button"
+                            @click="modalBantuan = false"
+                            class="px-3.5 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer"
+                        >
+                            Tutup
+                        </button>
+                        <button
+                            type="button"
+                            @click="salinPesanHelpdesk()"
+                            class="px-3.5 py-2 text-xs font-semibold text-gray-700 border border-gray-200 hover:bg-gray-50 rounded-xl transition cursor-pointer"
+                        >
+                            Salin Teks
+                        </button>
+                        <button
+                            type="submit"
+                            class="px-4 py-2 text-xs font-semibold text-white bg-[#0B2E59] hover:bg-blue-900 rounded-xl transition cursor-pointer"
+                        >
+                            Kirim ke WhatsApp
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
-
     </div>
 </body>
 </html>
