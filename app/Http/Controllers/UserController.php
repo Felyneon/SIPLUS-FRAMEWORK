@@ -6,6 +6,7 @@ use App\Http\Requests\UpdateUserRoleRequest;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,6 +47,7 @@ class UserController extends Controller
 
         $roleId = (int) $request->validated('role_id');
         $roleSaatIni = $user->roleId();
+        $roleLama = $roleSaatIni;
 
         // Jangan sampai perubahan ini menghilangkan satu-satunya akun pengelola.
         if (
@@ -67,6 +69,14 @@ class UserController extends Controller
                 'role' => $roleId === Role::PENGELOLA ? 'pengelola' : 'mahasiswa',
             ]);
         });
+
+        ActivityLogger::log(
+            'pengguna.peran_diubah',
+            'Pengelola mengubah peran pengguna ' . $user->name . '.',
+            $user,
+            ['role_id' => $roleLama],
+            ['role_id' => $roleId]
+        );
 
         return back()->with('success', "Peran {$user->name} berhasil diubah.");
     }

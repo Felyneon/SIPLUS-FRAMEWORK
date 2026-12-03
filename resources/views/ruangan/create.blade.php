@@ -31,14 +31,5 @@
 
             @include('ruangan._form')
 
-            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="{{ route('ruangan.index') }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                    Batal
-                </a>
-                <button type="submit" class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
-                    Simpan Ruangan
-                </button>
-            </div>
-        </form>
-    </div>
+            
 @endsection

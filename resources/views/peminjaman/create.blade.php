@@ -160,11 +160,23 @@
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-bold text-gray-700 mb-1">Pilihan Ruangan (Terkunci)</label>
-                                    <input type="hidden" name="ruangan_id" value="{{ old('ruangan_id', $ruanganDipilih->id ?? '') }}">
-                                    <div class="w-full px-3 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 flex items-center justify-between">
-                                        <span>{{ $ruanganDipilih->kode_ruang ?? '-' }} - {{ $ruanganDipilih->nama_ruang ?? 'Ruang Kuliah' }}</span>
-                                    </div>
+                                    <label for="ruangan_id" class="block text-xs font-bold text-gray-700 mb-1">Pilih Ruangan</label>
+                                    <select name="ruangan_id" id="ruangan_id" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:border-blue-500">
+                                        <option value="">-- Pilih ruangan tersedia --</option>
+                                        @foreach ($ruangan as $item)
+                                            <option value="{{ $item->id }}"
+                                                data-kode="{{ $item->kode_ruang }}"
+                                                data-nama="{{ $item->nama_ruangan }}"
+                                                data-lokasi="{{ $item->lokasi }}"
+                                                @selected((string) old('ruangan_id', $ruanganDipilih?->id) === (string) $item->id)>
+                                                {{ $item->kode_ruang }} — {{ $item->nama_ruangan }} ({{ $item->lokasi }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('ruangan_id')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
+                                    @if($ruangan->isEmpty())
+                                        <p class="mt-1 text-[11px] text-red-600">Belum ada ruangan yang tersedia untuk diajukan.</p>
+                                    @endif
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Pelaksanaan PHL</label>
@@ -220,11 +232,11 @@
                             <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
                             <span>Preview Denah / Ruangan</span>
                         </div>
-                        <div class="flex items-center justify-between pt-1">
-                            <h4 class="font-bold text-gray-900 text-sm">{{ $ruanganDipilih->kode_ruang ?? '-' }}</h4>
-                            <span class="bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-100">Gedung {{ $ruanganDipilih->gedung ?? 'A' }}</span>
+                        <div class="flex items-center justify-between pt-1 gap-2">
+                            <h4 id="previewKodeRuangan" class="font-bold text-gray-900 text-sm">{{ $ruanganDipilih?->kode_ruang ?? 'Belum dipilih' }}</h4>
+                            <span id="previewLokasiRuangan" class="bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-100">{{ $ruanganDipilih?->lokasi ?? 'Pilih ruangan' }}</span>
                         </div>
-                        <p class="text-[11px] text-gray-500">{{ $ruanganDipilih->nama_ruang ?? 'Ruang Kuliah' }}</p>
+                        <p id="previewNamaRuangan" class="text-[11px] text-gray-500">{{ $ruanganDipilih?->nama_ruangan ?? 'Informasi ruangan akan tampil di sini.' }}</p>
                     </div>
 
                     <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-3">
@@ -242,6 +254,29 @@
 
             </div>
         </div>
-    </main>
+    <script>
+        (function () {
+            const select = document.getElementById('ruangan_id');
+            const kode = document.getElementById('previewKodeRuangan');
+            const nama = document.getElementById('previewNamaRuangan');
+            const lokasi = document.getElementById('previewLokasiRuangan');
+
+            function updatePreview() {
+                const option = select?.selectedOptions?.[0];
+                if (!option || !option.value) {
+                    if (kode) kode.textContent = 'Belum dipilih';
+                    if (nama) nama.textContent = 'Informasi ruangan akan tampil di sini.';
+                    if (lokasi) lokasi.textContent = 'Pilih ruangan';
+                    return;
+                }
+                if (kode) kode.textContent = option.dataset.kode || '-';
+                if (nama) nama.textContent = option.dataset.nama || '-';
+                if (lokasi) lokasi.textContent = option.dataset.lokasi || '-';
+            }
+
+            select?.addEventListener('change', updatePreview);
+            updatePreview();
+        })();
+    </script>
 </body>
 </html>

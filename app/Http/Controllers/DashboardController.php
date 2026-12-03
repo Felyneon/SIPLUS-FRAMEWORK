@@ -48,7 +48,7 @@ class DashboardController extends Controller
 
         $ruangans = Ruangan::where('status', Ruangan::STATUS_TERSEDIA)
             ->orderBy('id', 'asc')
-            ->take(3)
+            ->take(6)
             ->get();
 
         return view('dashboard', compact('isPengelola', 'ringkasan', 'terbaru', 'user', 'ruangans'));
