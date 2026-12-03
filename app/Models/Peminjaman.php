@@ -21,16 +21,28 @@ class Peminjaman extends Model
     ];
 
     protected $fillable = [
-        'user_id', 'ruangan_id', 'nama_matkul', 'dosen_pengampu', 'prodi',
-        'tanggal_mulai', 'tanggal_selesai', 'keperluan', 'status', 'alasan_penolakan',
-    ];
+    'user_id',
+    'ruangan_id',
+    'nama_matkul',
+    'dosen_pengampu',
+    'prodi',
+    'tanggal_mulai',
+    'tanggal_selesai',
+    'keperluan',
+    'status',
+    'alasan_penolakan',
+    'qr_token',
+    'checked_in_at',
+    'checked_in_by',
+];
 
     protected function casts(): array
     {
-        return [
-            'tanggal_mulai'   => 'datetime',
-            'tanggal_selesai' => 'datetime',
-        ];
+         return [
+        'tanggal_mulai' => 'datetime',
+        'tanggal_selesai' => 'datetime',
+        'checked_in_at' => 'datetime',
+    ];
     }
 
     public function user(): BelongsTo

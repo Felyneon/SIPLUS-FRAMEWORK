@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Support\ActivityLogger;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\Role;
@@ -70,6 +71,16 @@ class AuthController extends Controller
         session([
             'user_role' => $roleId,
         ]);
+        ActivityLogger::log(
+    'auth.login',
+    'Pengguna ' . $user->name . ' berhasil login.',
+    $user,
+    null,
+    [
+        'role_id' => $roleId,
+        'email' => $user->email,
+    ]
+);
 
         return redirect()
             ->intended(route('dashboard'))
@@ -141,14 +152,24 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request): RedirectResponse
-    {
-        Auth::logout();
+{
+    $user = Auth::user();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()
-            ->route('login')
-            ->with('status', 'Anda telah keluar.');
+    if ($user) {
+        ActivityLogger::log(
+            'auth.logout',
+            'Pengguna ' . $user->name . ' berhasil logout.',
+            $user
+        );
     }
+
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()
+        ->route('login')
+        ->with('status', 'Anda telah keluar.');
+}
 }
