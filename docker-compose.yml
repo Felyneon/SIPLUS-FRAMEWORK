@@ -18,7 +18,7 @@ services:
     container_name: siplus_db
     environment:
       POSTGRES_DB: siplus
-      POSTGRES_USER: siplus-project
+      POSTGRES_USER: siplus_project
       POSTGRES_PASSWORD: 12345678
     ports:
       - "5432:5432"
