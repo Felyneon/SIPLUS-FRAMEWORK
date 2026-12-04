@@ -12,7 +12,7 @@
 </head>
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
     <div
-        class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 relative"
+        class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-4xl md:min-h-[600px] grid grid-cols-1 md:grid-cols-2 relative"
         x-data="{
             kategori: '{{ old('role', 'mahasiswa') }}',
             modalLupaSandi: false,
@@ -44,7 +44,6 @@
                 ].join('\n');
             },
             kirimWAHelpdesk() {
-                // Ganti nomor WA Helpdesk di bawah ini (format internasional 628xxx tanpa '+')
                 const nomorWA = '6281234567890';
                 const url = 'https://wa.me/' + nomorWA + '?text=' + encodeURIComponent(this.susunPesanHelpdesk());
                 window.open(url, '_blank', 'noopener,noreferrer');
@@ -59,38 +58,39 @@
         @keydown.escape.window="modalLupaSandi = false; modalBantuan = false"
     >
         <!-- SISI KIRI: Banner & Informasi Vokasi UNAIR -->
-        <div class="relative hidden md:flex flex-col justify-between p-10 text-white bg-blue-900 bg-cover bg-center" style="background-image: linear-gradient(to bottom, rgba(11, 46, 89, 0.9), rgba(15, 23, 42, 0.95));">
+        <div class="relative hidden md:flex flex-col justify-between p-8 text-white bg-blue-900 bg-cover bg-center" style="background-image: linear-gradient(to bottom, rgba(11, 46, 89, 0.9), rgba(15, 23, 42, 0.95));">
             <div>
-                <div class="flex items-center space-x-3 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl w-fit mb-6 border border-white/10">
-                    <span class="text-xl">🏛️</span>
+                <div class="flex items-center space-x-3 bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-2xl w-fit mb-5 border border-white/10">
+                    <span class="text-lg">🏛️</span>
                     <div>
                         <h4 class="text-[10px] font-semibold tracking-wider uppercase text-blue-200">Universitas Airlangga</h4>
                         <p class="text-xs font-bold">Fakultas Vokasi UNAIR</p>
                     </div>
                 </div>
-                <span class="inline-block bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1 rounded-full border border-emerald-500/30 mb-6">
+                <span class="inline-block bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1 rounded-full border border-emerald-500/30 mb-4">
                     ● Kampus B Dharmawangsa Surabaya
                 </span>
             </div>
 
             <div>
-                <h1 class="text-3xl font-extrabold tracking-tight mb-3">SIPLUS VOKASI</h1>
-                <p class="text-sm text-blue-100 leading-relaxed mb-8">
-                    Sistem Informasi Manajemen Peminjaman Ruangan & Fasilitas Terpadu Vokasi UNAIR.
+                <span class="text-[11px] font-semibold tracking-widest uppercase text-blue-300 block mb-1">PORTAL AKADEMIK TERPADU</span>
+                <h1 class="text-2xl font-extrabold tracking-tight mb-2">SIPLUS VOKASI</h1>
+                <p class="text-xs text-blue-100 leading-relaxed mb-6">
+                    Sistem Informasi Manajemen Peminjaman Ruangan &amp; Fasilitas Terpadu Vokasi UNAIR.
                 </p>
 
                 <div class="space-y-2">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-300">KLASTER FASILITAS</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-blue-300">KLASTER FASILITAS</p>
                     <div class="grid grid-cols-3 gap-2">
-                        <div class="bg-white/10 backdrop-blur-sm p-2.5 rounded-xl border border-white/10 text-center">
+                        <div class="bg-white/10 backdrop-blur-sm p-2 rounded-xl border border-white/10 text-center">
                             <span class="block text-xs font-bold">GD-A</span>
                             <span class="text-[10px] text-blue-200">Gedung A</span>
                         </div>
-                        <div class="bg-white/10 backdrop-blur-sm p-2.5 rounded-xl border border-white/10 text-center">
+                        <div class="bg-white/10 backdrop-blur-sm p-2 rounded-xl border border-white/10 text-center">
                             <span class="block text-xs font-bold">GD-B</span>
                             <span class="text-[10px] text-blue-200">Gedung B</span>
                         </div>
-                        <div class="bg-white/10 backdrop-blur-sm p-2.5 rounded-xl border border-white/10 text-center">
+                        <div class="bg-white/10 backdrop-blur-sm p-2 rounded-xl border border-white/10 text-center">
                             <span class="block text-xs font-bold">GD-C</span>
                             <span class="text-[10px] text-blue-200">Gedung C</span>
                         </div>
@@ -98,137 +98,139 @@
                 </div>
             </div>
 
-            <div class="text-xs text-blue-200 border-t border-white/10 pt-4 mt-6">
-                <p class="font-semibold">🕒 Layanan Pengelola Ruang Kampus B</p>
-                <p class="text-[11px] opacity-80">Senin - Jumat: 07.00 - 20.30 WIB | Sabtu: 08.00 - 15.00 WIB</p>
+            <div class="text-xs text-blue-200 border-t border-white/10 pt-3.5 mt-5">
+                <p class="font-semibold text-[11px]">🕒 Layanan Pengelola Ruang Kampus B</p>
+                <p class="text-[10px] opacity-80">Senin - Jumat: 07.00 - 20.30 WIB | Sabtu: 08.00 - 15.00 WIB</p>
             </div>
         </div>
 
         <!-- SISI KANAN: Form Login Interaktif -->
-        <div class="p-8 md:p-12 flex flex-col justify-center">
-            <div class="flex justify-between items-center mb-6 border-b pb-4">
-                <span class="text-xs font-bold tracking-wider text-gray-400 uppercase">LOGIN SIPLUS</span>
-                <div class="flex bg-gray-100 p-1 rounded-xl">
-                    <span class="px-4 py-1.5 text-xs font-semibold bg-white rounded-lg shadow-sm text-blue-900">Login</span>
-                    <a href="{{ route('register') }}" class="px-4 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 transition">Registrasi</a>
+        <div class="p-7 md:p-8 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center mb-4 border-b pb-3">
+                    <span class="text-xs font-bold tracking-wider text-gray-400 uppercase">LOGIN SIPLUS</span>
+                    <div class="flex bg-gray-100 p-1 rounded-xl">
+                        <span class="px-3.5 py-1 text-xs font-semibold bg-white rounded-lg shadow-sm text-blue-900">Login</span>
+                        <a href="{{ route('register') }}" class="px-3.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900 transition">Registrasi</a>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Tombol Pilihan Mahasiswa / Pengelola -->
-            <div class="mb-4">
-                <label class="block text-xs font-semibold text-gray-500 mb-2">KATEGORI CIVITAS AKADEMIKA</label>
-                <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1.5 rounded-xl">
-                    <button type="button"
-                        @click="kategori = 'mahasiswa'"
-                        :class="kategori === 'mahasiswa' ? 'bg-white shadow-sm text-blue-900' : 'text-gray-500 hover:text-gray-900'"
-                        class="py-2 text-xs font-semibold rounded-lg text-center transition cursor-pointer">
-                        Mahasiswa
-                    </button>
-                    <button type="button"
-                        @click="kategori = 'pengelola'"
-                        :class="kategori === 'pengelola' ? 'bg-white shadow-sm text-blue-900' : 'text-gray-500 hover:text-gray-900'"
-                        class="py-2 text-xs font-semibold rounded-lg text-center transition cursor-pointer">
-                        Pengelola
-                    </button>
+                <!-- Tombol Pilihan Mahasiswa / Pengelola -->
+                <div class="mb-4">
+                    <label class="block text-[11px] font-semibold text-gray-500 mb-1.5">KATEGORI CIVITAS AKADEMIKA</label>
+                    <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+                        <button type="button"
+                            @click="kategori = 'mahasiswa'"
+                            :class="kategori === 'mahasiswa' ? 'bg-white shadow-sm text-blue-900' : 'text-gray-500 hover:text-gray-900'"
+                            class="py-1.5 text-xs font-semibold rounded-lg text-center transition cursor-pointer">
+                            Mahasiswa
+                        </button>
+                        <button type="button"
+                            @click="kategori = 'pengelola'"
+                            :class="kategori === 'pengelola' ? 'bg-white shadow-sm text-blue-900' : 'text-gray-500 hover:text-gray-900'"
+                            class="py-1.5 text-xs font-semibold rounded-lg text-center transition cursor-pointer">
+                            Pengelola
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            @if (session('success'))
-                <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl px-4 py-3 text-xs font-medium">
-                    {{ session('success') }}
-                </div>
-            @endif
+                @if (session('success'))
+                    <div class="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl px-3.5 py-2 text-xs font-medium">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-        @if ($errors->any())
-                <div
-                    x-data="{ tampilError: true }"
-                    x-show="tampilError"
-                    x-transition.opacity
-                    class="mb-4 rounded-xl border border-rose-200/90 bg-rose-50/90 px-4 py-3 text-rose-800 shadow-xs"
-                >
-                    <div class="flex items-start justify-between gap-2.5">
-                        <div class="flex items-start gap-2.5">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600 text-xs font-bold">
-                                !
-                            </span>
-                            <div class="space-y-0.5 text-xs leading-relaxed">
-                                <p class="font-semibold text-rose-900">
-                                    Periksa kembali data login kamu
-                                </p>
-                                @foreach ($errors->all() as $error)
-                                    <p class="text-rose-700">{{ $error }}</p>
-                                @endforeach
+                @if ($errors->any())
+                    <div
+                        x-data="{ tampilError: true }"
+                        x-show="tampilError"
+                        x-transition.opacity
+                        class="mb-3 rounded-xl border border-rose-200/90 bg-rose-50/90 px-3.5 py-2 text-rose-800 shadow-xs"
+                    >
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2">
+                                <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold">
+                                    !
+                                </span>
+                                <div class="space-y-0.5 text-xs leading-relaxed">
+                                    <p class="font-semibold text-rose-900">
+                                        Periksa kembali data login kamu
+                                    </p>
+                                    @foreach ($errors->all() as $error)
+                                        <p class="text-rose-700">{{ $error }}</p>
+                                    @endforeach
+                                </div>
                             </div>
+                            <button
+                                type="button"
+                                @click="tampilError = false"
+                                class="text-rose-400 hover:text-rose-700 text-sm leading-none px-1 cursor-pointer"
+                                aria-label="Tutup pesan"
+                            >
+                                ×
+                            </button>
                         </div>
-                        <button
-                            type="button"
-                            @click="tampilError = false"
-                            class="text-rose-400 hover:text-rose-700 text-sm leading-none px-1 cursor-pointer"
-                            aria-label="Tutup pesan"
-                        >
-                            ×
-                        </button>
                     </div>
-                </div>
-            @endif
+                @endif
 
-            <form method="POST" action="{{ route('login') }}" class="space-y-4">
-                @csrf
-                <input type="hidden" name="role" x-model="kategori">
+                <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                    @csrf
+                    <input type="hidden" name="role" x-model="kategori">
 
-                <!-- Input Dinamis NIM / NIP -->
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1" x-text="kategori === 'mahasiswa' ? 'Nomor Induk Mahasiswa (NIM)' : 'Nomor Induk Pegawai (NIP)'"></label>
-                    <input
-                        type="text"
-                        :name="kategori === 'mahasiswa' ? 'nim' : 'nip'"
-                        :value="kategori === 'mahasiswa' ? '{{ old('nim') }}' : '{{ old('nip') }}'"
-                        :placeholder="kategori === 'mahasiswa' ? 'Contoh: 152111513000' : 'Contoh: 198501012020121001'"
-                        class="w-full text-sm px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-gray-50/50"
-                        required
-                    >
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Email Vokasi</label>
-                    <input
-                        type="email"
-                        name="email"
-                        value="{{ old('email') }}"
-                        placeholder="nama.mahasiswa@vokasi.unair.ac.id"
-                        class="w-full text-sm px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-gray-50/50"
-                        required
-                    >
-                </div>
-
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block text-xs font-semibold text-gray-600">Kata Sandi</label>
-                        <button
-                            type="button"
-                            @click="resetTerkirim = false; modalLupaSandi = true"
-                            class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                    <!-- Input Dinamis NIM / NIP -->
+                    <div>
+                        <label class="block text-[11px] font-semibold text-gray-600 mb-1" x-text="kategori === 'mahasiswa' ? 'Nomor Induk Mahasiswa (NIM)' : 'Nomor Induk Pegawai (NIP)'"></label>
+                        <input
+                            type="text"
+                            :name="kategori === 'mahasiswa' ? 'nim' : 'nip'"
+                            :value="kategori === 'mahasiswa' ? '{{ old('nim') }}' : '{{ old('nip') }}'"
+                            :placeholder="kategori === 'mahasiswa' ? 'Contoh: 152111513000' : 'Contoh: 198501012020121001'"
+                            class="w-full text-xs px-3.5 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-gray-50/50"
+                            required
                         >
-                            Lupa sandi?
-                        </button>
                     </div>
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="••••••••••••"
-                        class="w-full text-sm px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-gray-50/50"
-                        required
-                    >
-                </div>
 
-                <button type="submit" class="w-full bg-[#0B2E59] hover:bg-blue-900 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-200 text-sm shadow-lg shadow-blue-900/20 flex items-center justify-center space-x-2 cursor-pointer">
-                    <span>Masuk ke SIM-RUANG</span>
-                    <span>→</span>
-                </button>
-            </form>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-gray-600 mb-1">Email Vokasi</label>
+                        <input
+                            type="email"
+                            name="email"
+                            value="{{ old('email') }}"
+                            placeholder="nama.mahasiswa@vokasi.unair.ac.id"
+                            class="w-full text-xs px-3.5 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-gray-50/50"
+                            required
+                        >
+                    </div>
 
-            <div class="text-center mt-6">
-                <p class="text-sm text-slate-600">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-[11px] font-semibold text-gray-600">Kata Sandi</label>
+                            <button
+                                type="button"
+                                @click="resetTerkirim = false; modalLupaSandi = true"
+                                class="text-[11px] font-medium text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                            >
+                                Lupa sandi?
+                            </button>
+                        </div>
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="••••••••••••"
+                            class="w-full text-xs px-3.5 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-gray-50/50"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#0B2E59] hover:bg-blue-900 text-white font-semibold py-3 px-4 rounded-xl transition duration-200 text-xs shadow-lg shadow-blue-900/20 flex items-center justify-center space-x-2 cursor-pointer mt-2">
+                        <span>Masuk ke SIM-RUANG</span>
+                        <span>→</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="text-center pt-4">
+                <p class="text-xs text-slate-600">
                     Mengalami kendala akun?
                     <button
                         type="button"
@@ -348,13 +350,11 @@
                     </button>
                 </div>
 
-                <!-- Info Singkat Layanan -->
                 <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-gray-600 space-y-0.5">
-                    <p class="font-bold text-gray-900">Kampus B Dharmawangsa (Gedung A, B & C)</p>
+                    <p class="font-bold text-gray-900">Kampus B Dharmawangsa (Gedung A, B &amp; C)</p>
                     <p class="text-[11px] text-gray-500">Senin–Jumat: 07.00–20.30 WIB | Sabtu: 08.00–15.00 WIB</p>
                 </div>
 
-                <!-- Form Konsultasi -->
                 <form @submit.prevent="kirimWAHelpdesk()" class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Lengkap</label>
