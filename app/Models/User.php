@@ -41,13 +41,16 @@ class User extends Authenticatable
 
     public function roleId(): ?int
     {
+        if (session()->has('user_role')) {
+            return (int) session('user_role');
+        }
+
         $roleId = $this->userRole()->value('role_id');
 
         if ($roleId) {
             return (int) $roleId;
         }
 
-        // Cadangan untuk akun lama yang belum punya baris user_roles
         return match ($this->role) {
             'pengelola' => Role::PENGELOLA,
             'mahasiswa' => Role::MAHASISWA,

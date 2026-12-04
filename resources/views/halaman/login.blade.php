@@ -321,132 +321,188 @@
             </div>
         </div>
 
-        <!-- MODAL 2: BANTUAN / HELPDESK VOKASI -->
+       <!-- MODAL 2: BANTUAN / HELPDESK VOKASI (IN-APP CHAT) -->
         <div
             x-cloak
             x-show="modalBantuan"
             x-transition.opacity
-            class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+            style="position: fixed; inset: 0; z-index: 9999; background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;"
         >
             <div
                 @click.outside="modalBantuan = false"
-                class="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+                x-data="helpdeskSiplusChat()"
+                style="background-color: #ffffff; width: 100%; max-width: 440px; max-height: 90vh; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #f1f5f9; display: flex; flex-direction: column; overflow: hidden;"
             >
-                <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
-                    <div>
-                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-1">
-                            Pusat Bantuan SIPLUS
-                        </span>
-                        <h3 class="text-base font-bold text-gray-900">Konsultasi Helpdesk Vokasi</h3>
+                <!-- Header Modal -->
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #f1f5f9; background-color: #ffffff;">
+                    <span style="width: 28px;"></span>
+                    <div style="text-align: center; line-height: 1.2;">
+                        <div style="font-size: 14px; font-weight: 800; letter-spacing: 0.04em; color: #0B2E59;">HELPDESK SIPLUS</div>
+                        <div style="font-size: 10px; font-weight: 500; color: #94a3b8; margin-top: 2px;">by Fakultas Vokasi UNAIR</div>
                     </div>
                     <button
                         type="button"
                         @click="modalBantuan = false"
-                        class="text-gray-400 hover:text-gray-600 text-lg leading-none px-1 cursor-pointer"
+                        aria-label="Tutup bantuan"
+                        style="width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: #64748b; font-size: 18px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center;"
                     >
                         ×
                     </button>
                 </div>
 
-                <!-- Info Singkat Layanan -->
-                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-gray-600 space-y-0.5">
-                    <p class="font-bold text-gray-900">Kampus B Dharmawangsa (Gedung A, B & C)</p>
-                    <p class="text-[11px] text-gray-500">Senin–Jumat: 07.00–20.30 WIB | Sabtu: 08.00–15.00 WIB</p>
+                <!-- Area Konten & Percakapan -->
+                <div
+                    x-ref="wadahChat"
+                    style="flex: 1; overflow-y: auto; padding: 18px 20px; background-color: #ffffff; display: flex; flex-direction: column; gap: 14px;"
+                >
+                    <!-- Sapaan Pembuka -->
+                    <div style="text-align: center; display: flex; flex-direction: column; gap: 8px;">
+                        <p style="margin: 0; font-size: 12.5px; color: #334155; line-height: 1.55;">
+                            Hai, saya <strong style="color: #0B2E59;">Asisten SIPLUS</strong> untuk membantu kendala akun dan akses login di Vokasi UNAIR.
+                        </p>
+                        <p style="margin: 0; font-size: 12.5px; font-weight: 600; color: #0f172a; padding-top: 2px;">
+                            Mau mulai? Tanya saja atau pilih topik berikut.
+                        </p>
+                    </div>
+
+                    <!-- Daftar Topik Cepat -->
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <template x-for="(topik, idx) in topikCepat" :key="idx">
+                            <button
+                                type="button"
+                                @click="kirimPesan(topik.label)"
+                                style="width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px; border: 1px solid #e2e8f0; background-color: #ffffff; cursor: pointer; transition: background-color 0.15s ease;"
+                            >
+                                <span style="width: 28px; height: 28px; border-radius: 10px; background-color: #eff6ff; color: #0B2E59; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    ?
+                                </span>
+                                <span style="font-size: 12px; font-weight: 500; color: #1e293b; line-height: 1.4;" x-text="topik.label"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Box Informasi Layanan -->
+                    <div style="background-color: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px;">
+                        <span style="width: 18px; height: 18px; border-radius: 9999px; background-color: #0B2E59; color: #ffffff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
+                            i
+                        </span>
+                        <p style="margin: 0; font-size: 11.5px; color: #1e3a8a; line-height: 1.5;">
+                            Sesi bantuan aktif langsung di aplikasi SIPLUS. Layanan Kampus B Dharmawangsa (Gedung A, B &amp; C): Senin–Jumat 07.00–20.30 WIB | Sabtu 08.00–15.00 WIB.
+                        </p>
+                    </div>
+
+                    <!-- Riwayat Balasan Chat -->
+                    <template x-for="(pesan, i) in riwayatChat" :key="i">
+                        <div :style="pesan.pengirim === 'user' ? 'display: flex; justify-content: flex-end;' : 'display: flex; justify-content: flex-start;'">
+                            <div
+                                :style="pesan.pengirim === 'user'
+                                    ? 'max-width: 85%; background-color: #0B2E59; color: #ffffff; padding: 10px 14px; border-radius: 16px 16px 4px 16px; font-size: 12px; line-height: 1.45;'
+                                    : 'max-width: 85%; background-color: #f1f5f9; color: #1e293b; padding: 10px 14px; border-radius: 16px 16px 16px 4px; font-size: 12px; line-height: 1.45;'"
+                                x-text="pesan.teks"
+                            ></div>
+                        </div>
+                    </template>
                 </div>
 
-                <!-- Form Konsultasi -->
-                <form @submit.prevent="kirimWAHelpdesk()" class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Lengkap</label>
+                <!-- Footer Input Chat + Counter 0/500 -->
+                <div style="padding: 10px 16px 14px 16px; border-top: 1px solid #f1f5f9; background-color: #ffffff; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px;">
+                        <span style="font-size: 11px; color: #94a3b8;">Chat langsung di aplikasi</span>
+                        <button
+                            type="button"
+                            @click="resetChat()"
+                            style="border: none; background: transparent; font-size: 11px; font-weight: 600; color: #0B2E59; cursor: pointer; padding: 0;"
+                        >
+                            Reset obrolan
+                        </button>
+                    </div>
+
+                    <form @submit.prevent="kirimPesan()" style="display: flex; align-items: center; gap: 8px;">
                         <input
                             type="text"
-                            x-model="hdNama"
-                            required
-                            placeholder="Contoh: Setiyana"
-                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
+                            x-model="inputChat"
+                            :maxlength="maxKarakter"
+                            placeholder="Tanyakan apa saja"
+                            style="flex: 1; background-color: #f1f5f9; color: #0f172a; border: 1px solid transparent; border-radius: 9999px; padding: 10px 16px; font-size: 12px; outline: none;"
                         >
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">NIM / NIP</label>
-                            <input
-                                type="text"
-                                x-model="hdIdentitas"
-                                placeholder="152111513000"
-                                class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
-                            >
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Email</label>
-                            <input
-                                type="email"
-                                x-model="hdEmail"
-                                required
-                                placeholder="nama@vokasi.unair.ac.id"
-                                class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
-                            >
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Jenis Kendala</label>
-                        <select
-                            x-model="hdKategori"
-                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-900"
-                        >
-                            <option value="Akun belum terdaftar / tidak ditemukan">Akun belum terdaftar / tidak ditemukan</option>
-                            <option value="Role / hak akses tidak sesuai">Role / hak akses tidak sesuai</option>
-                            <option value="NIM / NIP atau kata sandi bermasalah">NIM / NIP atau kata sandi bermasalah</option>
-                            <option value="Kendala teknis lainnya pada SIPLUS">Kendala teknis lainnya pada SIPLUS</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Detail Kendala</label>
-                        <textarea
-                            x-model="hdPesan"
-                            rows="3"
-                            required
-                            placeholder="Ceritakan kendala yang dialami saat login..."
-                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-900"
-                        ></textarea>
-                    </div>
-
-                    <div
-                        x-cloak
-                        x-show="hdTersalin"
-                        x-transition
-                        class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-[11px]"
-                    >
-                        Ringkasan konsultasi berhasil disalin ke clipboard!
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-                        <button
-                            type="button"
-                            @click="modalBantuan = false"
-                            class="px-3.5 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer"
-                        >
-                            Tutup
-                        </button>
-                        <button
-                            type="button"
-                            @click="salinPesanHelpdesk()"
-                            class="px-3.5 py-2 text-xs font-semibold text-gray-700 border border-gray-200 hover:bg-gray-50 rounded-xl transition cursor-pointer"
-                        >
-                            Salin Teks
-                        </button>
                         <button
                             type="submit"
-                            class="px-4 py-2 text-xs font-semibold text-white bg-[#0B2E59] hover:bg-blue-900 rounded-xl transition cursor-pointer"
+                            aria-label="Kirim pesan"
+                            style="width: 36px; height: 36px; border-radius: 9999px; border: none; background-color: #0B2E59; color: #ffffff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"
                         >
-                            Kirim ke WhatsApp
+                            ➤
                         </button>
+                    </form>
+
+                    <div style="padding: 0 6px; font-size: 11px; font-weight: 500; color: #94a3b8;">
+                        <span x-text="inputChat.length"></span>/<span x-text="maxKarakter"></span>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
-    </div>
+
+        <script>
+            function helpdeskSiplusChat() {
+                return {
+                    inputChat: '',
+                    maxKarakter: 500,
+                    topikCepat: [
+                        {
+                            label: 'Akun saya belum terdaftar atau tidak ditemukan.',
+                            balasan: 'Jika NIM/NIP atau email Vokasi belum terdaftar, silakan klik menu Registrasi di pojok kanan atas atau gunakan email @vokasi.unair.ac.id. Cantumkan juga NIM/NIP dan nama lengkap di chat ini.'
+                        },
+                        {
+                            label: 'Saya bingung memilih kategori Mahasiswa atau Pengelola.',
+                            balasan: 'Pilih Mahasiswa jika kamu mengajukan peminjaman ruangan/fasilitas, dan pilih Pengelola jika kamu bertugas memverifikasi atau mengelola ruang di Fakultas Vokasi UNAIR.'
+                        },
+                        {
+                            label: 'Lupa kata sandi atau gagal login saat input sudah benar.',
+                            balasan: 'Gunakan fitur Lupa sandi? pada form login untuk permintaan reset. Jika masih bermasalah, tulis NIM/NIP dan kendalamu di chat ini.'
+                        }
+                    ],
+                    riwayatChat: [],
+                    buatBalasan(teksUser) {
+                        const t = teksUser.toLowerCase();
+                        if (t.includes('sandi') || t.includes('password') || t.includes('reset')) {
+                            return 'Untuk reset kata sandi, klik tautan Lupa sandi? di atas kolom kata sandi. Sertakan juga NIM/NIP serta email Vokasi jika akun belum aktif.';
+                        }
+                        if (t.includes('pengelola') || t.includes('mahasiswa') || t.includes('role') || t.includes('kategori')) {
+                            return 'Pastikan kategori di atas form login sesuai: Mahasiswa untuk peminjam ruang dan Pengelola untuk pengelola/verifikator ruang.';
+                        }
+                        if (t.includes('jam') || t.includes('buka') || t.includes('lokasi') || t.includes('kampus')) {
+                            return 'Layanan Pengelola Ruang Kampus B Dharmawangsa (Gedung A, B & C) buka Senin–Jumat 07.00–20.30 WIB dan Sabtu 08.00–15.00 WIB.';
+                        }
+                        return 'Kendalamu sudah tercatat di sesi ini: "' + teksUser + '". Silakan sertakan NIM/NIP dan email Vokasi agar tim pengelola mudah menindaklanjuti.';
+                    },
+                    kirimPesan(teksSiap) {
+                        const isi = (typeof teksSiap === 'string' ? teksSiap : this.inputChat).trim();
+                        if (!isi) return;
+
+                        const cocokTopik = this.topikCepat.find(function (item) {
+                            return item.label === isi;
+                        });
+                        const balasanBot = cocokTopik ? cocokTopik.balasan : this.buatBalasan(isi);
+
+                        this.riwayatChat.push({ pengirim: 'user', teks: isi });
+                        this.riwayatChat.push({ pengirim: 'bot', teks: balasanBot });
+
+                        if (typeof teksSiap !== 'string') {
+                            this.inputChat = '';
+                        }
+
+                        this.$nextTick(function () {
+                            const box = this.$refs.wadahChat;
+                            if (box) {
+                                box.scrollTop = box.scrollHeight;
+                            }
+                        }.bind(this));
+                    },
+                    resetChat() {
+                        this.inputChat = '';
+                        this.riwayatChat = [];
+                    }
+                };
+            }
+        </script>
 </body>
 </html>

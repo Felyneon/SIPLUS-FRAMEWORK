@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Support\ActivityLogger;
@@ -47,16 +48,53 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         $user = Auth::user();
-        $roleId = $user->roleId();
+        $requestedRole = strtolower((string) $request->input('role'));
 
-        // Memastikan pengguna mempunyai role yang valid.
-        if (!in_array(
-            $roleId,
-            [Role::PENGELOLA, Role::MAHASISWA],
-            true
-        )) {
+        // Ambil semua role_id yang dimiliki akun ini di tabel user_roles
+        $userRoleIds = $user->userRole()
+            ->pluck('role_id')
+            ->map(fn ($id) => (int) $id)
+            ->toArray();
+
+        // Cadangan untuk akun lama yang belum punya baris di user_roles
+        if (empty($userRoleIds) && $user->roleId()) {
+            $userRoleIds = [(int) $user->roleId()];
+        }
+
+        // Tentukan role aktif sesuai kategori yang dipilih di form login
+        if ($requestedRole === 'pengelola') {
+            if (!in_array(Role::PENGELOLA, $userRoleIds, true)) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()
+                    ->withErrors([
+                        'email' => 'Akun ini tidak memiliki akses Pengelola.',
+                    ])
+                    ->onlyInput('email');
+            }
+
+            $roleId = Role::PENGELOLA;
+        } else {
+            if (!in_array(Role::MAHASISWA, $userRoleIds, true)) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()
+                    ->withErrors([
+                        'email' => 'Akun ini tidak memiliki akses Mahasiswa.',
+                    ])
+                    ->onlyInput('email');
+            }
+
+            $roleId = Role::MAHASISWA;
+        }
+
+        // Memastikan role aktif valid
+        if (!in_array($roleId, [Role::PENGELOLA, Role::MAHASISWA], true)) {
             Auth::logout();
-
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
@@ -67,7 +105,7 @@ class AuthController extends Controller
                 ]);
         }
 
-        // Menyimpan role pengguna ke dalam session.
+        // Menyimpan role aktif pengguna ke dalam session
         session([
             'user_role' => $roleId,
         ]);
@@ -162,6 +200,7 @@ class AuthController extends Controller
             $user
         );
     }
+<<<<<<< Updated upstream
 
     Auth::logout();
 
@@ -173,3 +212,6 @@ class AuthController extends Controller
         ->with('status', 'Anda telah keluar.');
 }
 }
+=======
+}
+>>>>>>> Stashed changes

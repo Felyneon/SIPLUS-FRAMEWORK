@@ -10,10 +10,13 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+public function index(): View
     {
-        $isPengelola = (int) session('user_role') === Role::PENGELOLA;
+        $user = Auth::user();
+        $roleId = $user?->roleId() ?? session('user_role');
 
+        $isPengelola = (int) $roleId === Role::PENGELOLA
+            || strtolower((string) ($user?->role ?? '')) === 'pengelola';
         if ($isPengelola) {
             $ringkasan = [
                 'total_ruangan'    => Ruangan::count(),
