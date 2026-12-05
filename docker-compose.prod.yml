@@ -1,0 +1,37 @@
+services:
+  app:
+    image: felyna/siplus:latest
+    container_name: siplus_app
+    ports:
+      - "8000:8000"
+    environment:
+      APP_KEY: "base64:Igwz57efkiGLLrb+zVr5/yH72pAEsiwgWYLj8V2S6Fk="
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: siplus
+      DB_USERNAME: siplus_project
+      DB_PASSWORD: 12345678
+    command: sh -c "php artisan migrate --force --seed && php artisan serve --host=0.0.0.0 --port=8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: siplus_db
+    environment:
+      POSTGRES_DB: siplus
+      POSTGRES_USER: siplus_project
+      POSTGRES_PASSWORD: 12345678
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siplus_project -d siplus"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

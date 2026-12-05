@@ -6,9 +6,10 @@
 @section('content')
 @php
     $authUser = $user ?? auth()->user();
-    $namaPemohon = $authUser->nama ?? $authUser->name ?? 'Albrtsbcn1';
-    $nimPemohon = $authUser->nim ?? $authUser->nomor_identitas ?? '1234567890';
-    $ruanganDipilih = $ruangan ?? null;
+    $namaPemohon = $authUser->nama ?? $authUser->name ?? '';
+    $nimPemohon = $authUser->nim ?? $authUser->nomor_identitas ?? '';
+    $daftarRuangan = $ruangan ?? collect();
+    $ruanganDipilih = $ruanganDipilih ?? null;
 @endphp
 
 <div class="mx-auto w-full max-w-6xl space-y-5">
@@ -60,8 +61,8 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Mata Kuliah</label>
                             <input
                                 type="text"
-                                name="mata_kuliah"
-                                value="{{ old('mata_kuliah') }}"
+                                name="nama_matkul"
+                                value="{{ old('nama_matkul') }}"
                                 placeholder="Misal: Aljabar Linear"
                                 class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                                 required
@@ -86,8 +87,8 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama PJMK / Pemohon &amp; NIM</label>
                             <input
                                 type="text"
-                                name="pemohon_info"
-                                value="{{ old('pemohon_info', $namaPemohon . ' - ' . $nimPemohon) }}"
+                                name="nama_pjmk"
+                                value="{{ old('nama_pjmk', trim($namaPemohon . ' - ' . $nimPemohon, ' -')) }}"
                                 class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-700 focus:outline-none"
                                 readonly
                             >
@@ -96,13 +97,14 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Program Studi</label>
                             <select
-                                name="program_studi"
+                                name="prodi"
+                                required
                                 class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                             >
-                                <option value="D4 Teknik Informatika" {{ old('program_studi') === 'D4 Teknik Informatika' ? 'selected' : '' }}>D4 Teknik Informatika</option>
-                                <option value="D4 Manajemen Perkantoran Digital" {{ old('program_studi') === 'D4 Manajemen Perkantoran Digital' ? 'selected' : '' }}>D4 Manajemen Perkantoran Digital</option>
-                                <option value="D4 Teknologi Rekayasa Instrumentasi dan Kontrol" {{ old('program_studi') === 'D4 Teknologi Rekayasa Instrumentasi dan Kontrol' ? 'selected' : '' }}>D4 Teknologi Rekayasa Instrumentasi dan Kontrol</option>
-                                <option value="D3 Sistem Informasi" {{ old('program_studi') === 'D3 Sistem Informasi' ? 'selected' : '' }}>D3 Sistem Informasi</option>
+                                <option value="D4 Teknik Informatika" {{ old('prodi') === 'D4 Teknik Informatika' ? 'selected' : '' }}>D4 Teknik Informatika</option>
+                                <option value="D4 Manajemen Perkantoran Digital" {{ old('prodi') === 'D4 Manajemen Perkantoran Digital' ? 'selected' : '' }}>D4 Manajemen Perkantoran Digital</option>
+                                <option value="D4 Teknologi Rekayasa Instrumentasi dan Kontrol" {{ old('prodi') === 'D4 Teknologi Rekayasa Instrumentasi dan Kontrol' ? 'selected' : '' }}>D4 Teknologi Rekayasa Instrumentasi dan Kontrol</option>
+                                <option value="D3 Sistem Informasi" {{ old('prodi') === 'D3 Sistem Informasi' ? 'selected' : '' }}>D3 Sistem Informasi</option>
                             </select>
                         </div>
                     </div>
@@ -117,34 +119,40 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Ruangan</label>
+                            <label for="ruangan_id" class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Ruangan</label>
                             <select
                                 name="ruangan_id"
+                                id="ruangan_id"
                                 class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                                 required
                             >
-                                @foreach(($ruangans ?? collect([$ruanganDipilih])->filter()) as $item)
-                                    @php
-                                        $itemId = data_get($item, 'id');
-                                        $itemKode = data_get($item, 'kode_ruang', 'GA-101');
-                                        $itemNama = data_get($item, 'nama_ruang', 'Ruang Teori Kuliah 1A');
-                                        $itemGedung = data_get($item, 'gedung', 'A');
-                                        $itemLantai = data_get($item, 'lantai', '1');
-                                        $selected = (string) old('ruangan_id', request('ruangan_id', data_get($ruanganDipilih, 'id'))) === (string) $itemId;
-                                    @endphp
-                                    <option value="{{ $itemId }}" {{ $selected ? 'selected' : '' }}>
-                                        {{ $itemKode }} — {{ $itemNama }} (Gedung {{ $itemGedung }} • Lantai {{ $itemLantai }})
+                                <option value="">-- Pilih ruangan tersedia --</option>
+                                @foreach ($daftarRuangan as $item)
+                                    <option
+                                        value="{{ $item->id }}"
+                                        data-kode="{{ $item->kode_ruang }}"
+                                        data-nama="{{ $item->nama_ruangan }}"
+                                        data-lokasi="{{ $item->lokasi }}"
+                                        {{ (string) old('ruangan_id', $ruanganDipilih?->id) === (string) $item->id ? 'selected' : '' }}
+                                    >
+                                        {{ $item->kode_ruang }} — {{ $item->nama_ruangan }} ({{ $item->lokasi }})
                                     </option>
                                 @endforeach
                             </select>
+                            @error('ruangan_id')
+                                <p class="mt-1 text-[11px] text-rose-600">{{ $message }}</p>
+                            @enderror
+                            @if ($daftarRuangan->isEmpty())
+                                <p class="mt-1 text-[11px] text-rose-600">Belum ada ruangan yang tersedia untuk diajukan.</p>
+                            @endif
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Pelaksanaan PHL</label>
                             <input
                                 type="date"
-                                name="tanggal_pinjam"
-                                value="{{ old('tanggal_pinjam') }}"
+                                name="tanggal"
+                                value="{{ old('tanggal') }}"
                                 class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                                 required
                             >
@@ -180,6 +188,7 @@
                         <textarea
                             name="keperluan"
                             rows="3"
+                            minlength="5"
                             placeholder="Misal: Kuliah pengganti pertemuan ke-7 yang tertunda karena agenda seminar nasional dosen..."
                             class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                             required
@@ -198,7 +207,7 @@
 
                 <!-- Tombol Aksi -->
                 <div class="flex items-center justify-end gap-3 pt-2">
-                    <a href="{{ url()->previous() }}" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">
+                    <a href="{{ route('peminjaman.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">
                         Batal
                     </a>
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-2 cursor-pointer">
@@ -217,16 +226,16 @@
                 </div>
 
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-extrabold text-slate-900">
-                        {{ data_get($ruanganDipilih, 'kode_ruang', 'GA-101') }}
+                    <span id="previewKodeRuangan" class="text-sm font-extrabold text-slate-900">
+                        {{ $ruanganDipilih?->kode_ruang ?? 'Belum dipilih' }}
                     </span>
-                    <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-lg">
-                        Gedung {{ data_get($ruanganDipilih, 'gedung', 'A') }} &bull; Lantai {{ data_get($ruanganDipilih, 'lantai', '1') }}
+                    <span id="previewLokasiRuangan" class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-lg">
+                        {{ $ruanganDipilih?->lokasi ?? 'Pilih ruangan' }}
                     </span>
                 </div>
 
-                <p class="text-xs text-slate-500">
-                    {{ data_get($ruanganDipilih, 'nama_ruang', 'Ruang Teori Kuliah 1A') }}
+                <p id="previewNamaRuangan" class="text-xs text-slate-500">
+                    {{ $ruanganDipilih?->nama_ruangan ?? 'Informasi ruangan akan tampil di sini.' }}
                 </p>
             </div>
 
@@ -244,4 +253,31 @@
         </div>
     </div>
 </div>
+
+<script>
+    (function () {
+        const select = document.getElementById('ruangan_id');
+        const kode = document.getElementById('previewKodeRuangan');
+        const nama = document.getElementById('previewNamaRuangan');
+        const lokasi = document.getElementById('previewLokasiRuangan');
+
+        function updatePreview() {
+            const option = select && select.selectedOptions ? select.selectedOptions[0] : null;
+            if (!option || !option.value) {
+                kode.textContent = 'Belum dipilih';
+                nama.textContent = 'Informasi ruangan akan tampil di sini.';
+                lokasi.textContent = 'Pilih ruangan';
+                return;
+            }
+            kode.textContent = option.dataset.kode || '-';
+            nama.textContent = option.dataset.nama || '-';
+            lokasi.textContent = option.dataset.lokasi || '-';
+        }
+
+        if (select) {
+            select.addEventListener('change', updatePreview);
+            updatePreview();
+        }
+    })();
+</script>
 @endsection
