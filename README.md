@@ -57,7 +57,7 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-=======
+
 # SIPLUS-FRAMEWORK
 SIPLUS (Sistem Informasi Peminjaman Ruangan dan Sarana) dikembangkan untuk memenuhi mata kuliah Pengembangan Perangkat Lunak Framework.
 # ANGGOTA KELOMPOK 2
@@ -66,4 +66,14 @@ SIPLUS (Sistem Informasi Peminjaman Ruangan dan Sarana) dikembangkan untuk memen
 | 1  | 434251020   | Setiyana                      |
 | 2  | 434251030   | Rahel Albertus Bancin         |
 | 3  | 434251036   | Felyna Nadia Suryaningsih     |
->>>>>>> 9a9a3c57e6778ea96ed767b48e5f98d817568817
+
+## buka dengan docker
+1. Download file `docker-compose.prod.yml` dari repository ini.
+2. Di folder file tersebut, jalankan:
+```bash
+docker compose -f docker-compose.prod.yml up -d
+```
+3. buka http://localhost:8000
+4. Daftar akun lewat tab Registrasi, lalu login.
+Image Docker: https://hub.docker.com/r/felyna/siplus
+
