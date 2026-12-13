@@ -1,6 +1,6 @@
 services:
   app:
-    image: felyna/siplus:latest
+    image: setiyana/siplus:latest
     container_name: siplus_app
     ports:
       - "8000:8000"
