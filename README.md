@@ -75,5 +75,5 @@ docker compose -f docker-compose.prod.yml up -d
 ```
 3. buka http://localhost:8000
 4. Daftar akun lewat tab Registrasi, lalu login.
-Image Docker: https://hub.docker.com/r/felyna/siplus
+Image Docker: https://hub.docker.com/r/setiyana/siplus
 
